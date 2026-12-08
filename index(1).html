@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matcha recipes</title>
+<meta name="description" content="Searchable recipes for the Matcha Flavoured Minecraft datapack.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f6ec;
+    --ink: #1e2b1b;
+    --muted: #55664f;
+    --line: #c9d5ba;
+    --leaf: #3f6f22;
+    --foam: #e2ecd0;
+    --cell: #ffffff;
+    --heart: #c0392b;
+    --cell-size: 4.75rem;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141b12;
+      --ink: #e6eedb;
+      --muted: #9aad8f;
+      --line: #2c3a27;
+      --leaf: #a3cc74;
+      --foam: #212e1c;
+      --cell: #1a2417;
+      --heart: #ef7b6d;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1rem/1.5 "Zen Maru Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.05; margin: 0 0 .5rem; font-weight: 700; letter-spacing: -.01em; }
+  .sub { margin: 0 0 1.75rem; color: var(--muted); max-width: 38rem; }
+
+  .search { display: block; }
+  .search input {
+    width: 100%;
+    font: inherit; font-size: 1.25rem;
+    padding: .85rem 1rem;
+    color: var(--ink);
+    background: var(--cell);
+    border: 2px solid var(--line);
+    border-radius: 1rem;
+  }
+  .search input::placeholder { color: var(--muted); opacity: .8; }
+  .search input:focus-visible, button:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+  .hint { margin: .6rem 0 0; font-size: .9rem; color: var(--muted); }
+
+  .stations { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 .25rem; }
+  .stations button {
+    font: inherit; font-size: .9rem; font-weight: 500;
+    padding: .35rem .8rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .stations button[aria-pressed="true"] { background: var(--leaf); border-color: var(--leaf); color: var(--bg); }
+
+  .status { margin: 1.25rem 0 0; color: var(--muted); font-size: .95rem; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 0; font-weight: 700; }
+
+  .recipe { padding: 1.25rem 0; border-top: 1.5px solid var(--line); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .head h3 { margin: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 700; }
+  .count { color: var(--leaf); font-weight: 700; }
+  .station { flex: none; font-size: .9rem; font-weight: 500; color: var(--leaf); }
+  .lore { margin: .2rem 0 0; display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: .95rem; }
+  .heart { color: var(--heart); letter-spacing: .05em; }
+  .rid { margin: .1rem 0 .85rem; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+
+  .tray { display: flex; flex-wrap: wrap; gap: .45rem; align-items: flex-start; }
+  .group { display: flex; flex-direction: column; gap: .25rem; }
+  .label { font-size: .8rem; color: var(--muted); }
+  .grid { display: grid; gap: .35rem; width: max-content; max-width: 100%; }
+  .cell {
+    position: relative;
+    width: var(--cell-size); min-height: var(--cell-size);
+    padding: .35rem .2rem;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .1rem;
+    font: inherit; font-size: .75rem; line-height: 1.15; text-align: center;
+    color: var(--ink);
+    background: var(--cell);
+    border: 1.5px solid var(--line);
+    border-radius: .6rem;
+    cursor: pointer;
+    overflow-wrap: break-word;
+  }
+  .cell:hover { border-color: var(--leaf); }
+  .cell.tag { background: var(--foam); border-style: dashed; }
+  .cell.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cell .alt { font-size: .68rem; color: var(--muted); }
+  .cell .n {
+    position: absolute; right: .3rem; bottom: .15rem;
+    font-size: .75rem; font-weight: 700; color: var(--leaf);
+  }
+  .note { margin: .6rem 0 0; font-size: .85rem; color: var(--muted); }
+
+  .more {
+    margin: 1rem 0 0;
+    font: inherit; font-weight: 500;
+    padding: .55rem 1.1rem;
+    color: var(--ink);
+    background: var(--foam);
+    border: 1.5px solid var(--line);
+    border-radius: .75rem;
+    cursor: pointer;
+  }
+  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1.5px solid var(--line); color: var(--muted); font-size: .85rem; }
+  footer a { color: var(--leaf); }
+
+  @media (max-width: 30rem) {
+    :root { --cell-size: 4.1rem; }
+    .cell { font-size: .72rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Matcha recipes</h1>
+  <p class="sub">Look up how to make an item, or what it goes into. Names are the ones you see in the game.</p>
+
+  <div class="search">
+    <input id="q" type="search" aria-label="Search recipes" placeholder="Try “Dough”" autocomplete="off" autocapitalize="off" spellcheck="false">
+  </div>
+  <p class="hint">Matcha renames some vanilla items. Searching the original name works too, so “rotten flesh” finds Dough.</p>
+
+  <div class="stations" id="stations" role="group" aria-label="Filter by station"></div>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div id="results"></div>
+  <noscript><p>This page needs JavaScript to search recipes.</p></noscript>
+
+  <footer id="foot"></footer>
+</main>
+
+<script src="recipes.js"></script>
+<script>
+(function () {
+  var DATA = window.MATCHA || { meta: {}, recipes: [] };
+  var recipes = DATA.recipes;
+  var PAGE = 30;
+
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      var v = props[k];
+      if (v === false || v == null) return;
+      if (k === "class") el.className = v;
+      else el.setAttribute(k, v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = [].concat(arguments[i]);
+      kids.forEach(function (kid) {
+        if (kid == null || kid === false) return;
+        el.append(kid.nodeType ? kid : document.createTextNode(kid));
+      });
+    }
+    return el;
+  }
+
+  // Precompute lowercase text to search: what a recipe makes, and what it uses.
+  recipes.forEach(function (r) {
+    r._make = (r.result.name + "\n" + r.result.id + "\n" + (r.result.lore || []).join("\n")).toLowerCase();
+    var seen = [];
+    function add(opts) { opts.forEach(function (o) { seen.push(o.name, o.id); }); }
+    (r.slots || []).forEach(function (s) { add(s.opts); });
+    if (r.shape) r.shape.cells.forEach(add);
+    r._use = seen.join("\n").toLowerCase();
+  });
+
+  function match(hay, q) {
+    return hay.indexOf(q) !== -1 || hay.indexOf(q.replace(/\s+/g, "_")) !== -1;
+  }
+
+  var state = { q: "", station: "", limitMake: PAGE, limitUse: PAGE };
+  var input = document.getElementById("q");
+  var results = document.getElementById("results");
+  var statusEl = document.getElementById("status");
+  var stationsEl = document.getElementById("stations");
+
+  function setQuery(q) {
+    state.q = q;
+    state.limitMake = state.limitUse = PAGE;
+    input.value = q;
+    syncUrl();
+    render();
+  }
+
+  function syncUrl() {
+    var p = new URLSearchParams();
+    if (state.q) p.set("q", state.q);
+    var qs = p.toString();
+    try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "")); } catch (e) {}
+  }
+
+  function cell(opts, n) {
+    var first = opts[0], more = opts.length - 1;
+    var b = h("button", {
+      type: "button",
+      class: "cell" + (first.tag ? " tag" : ""),
+      title: opts.map(function (o) { return o.name; }).join(" / ") + " (click to search)"
+    },
+      h("span", {}, first.name),
+      more > 0 ? h("span", { class: "alt" }, "or " + more + " more") : null,
+      n > 1 ? h("span", { class: "n" }, "\u00d7" + n) : null
+    );
+    b.addEventListener("click", function () {
+      setQuery(first.name);
+      window.scrollTo({ top: 0 });
+    });
+    return b;
+  }
+
+  function loreLine(t) {
+    return h("span", {}, t.split(/(\u2764+)/).map(function (part) {
+      return /^\u2764+$/.test(part) ? h("span", { class: "heart" }, part) : part;
+    }));
+  }
+
+  function row(r) {
+    var res = r.result;
+    var body;
+    if (r.shape) {
+      var g = h("div", { class: "grid", style: "grid-template-columns: repeat(" + r.shape.w + ", var(--cell-size))" });
+      r.shape.cells.forEach(function (opts) {
+        g.append(opts.length ? cell(opts, 1) : h("span", { class: "cell empty", "aria-hidden": "true" }));
+      });
+      body = g;
+    } else {
+      body = h("div", { class: "tray" }, (r.slots || []).map(function (s) {
+        return h("div", { class: "group" }, s.label ? h("span", { class: "label" }, s.label) : null, cell(s.opts, s.n));
+      }));
+    }
+    var note = null;
+    if (r.type === "crafting_shapeless") note = "Any arrangement in the grid.";
+    else if (r.cook_seconds != null) note = "Takes " + r.cook_seconds + " s" + (r.xp ? " \u00b7 " + r.xp + " XP" : "") + ".";
+
+    return h("article", { class: "recipe" },
+      h("div", { class: "head" },
+        h("h3", {}, res.name, res.count > 1 ? h("span", { class: "count" }, " \u00d7" + res.count) : null),
+        h("span", { class: "station" }, r.station)),
+      res.lore ? h("p", { class: "lore" }, res.lore.map(loreLine)) : null,
+      h("p", { class: "rid" }, res.id || r.id),
+      body,
+      note ? h("p", { class: "note" }, note) : null);
+  }
+
+  function section(title, list, limitKey) {
+    var frag = document.createDocumentFragment();
+    if (title) frag.append(h("h2", {}, title));
+    list.slice(0, state[limitKey]).forEach(function (r) { frag.append(row(r)); });
+    if (list.length > state[limitKey]) {
+      var btn = h("button", { type: "button", class: "more" }, "Show more (" + (list.length - state[limitKey]) + " left)");
+      btn.addEventListener("click", function () { state[limitKey] += PAGE; render(); });
+      frag.append(btn);
+    }
+    return frag;
+  }
+
+  function renderStations() {
+    var counts = {};
+    recipes.forEach(function (r) { counts[r.station] = (counts[r.station] || 0) + 1; });
+    stationsEl.replaceChildren();
+    [""].concat(Object.keys(counts).sort()).forEach(function (s) {
+      var b = h("button", { type: "button", "aria-pressed": String(state.station === s) }, s || "All");
+      b.addEventListener("click", function () {
+        state.station = s; state.limitMake = state.limitUse = PAGE; render();
+      });
+      stationsEl.append(b);
+    });
+  }
+
+  function render() {
+    renderStations();
+    var q = state.q.trim().toLowerCase();
+    var pool = recipes.filter(function (r) { return !state.station || r.station === state.station; });
+    results.replaceChildren();
+
+    if (!q) {
+      statusEl.textContent = "Showing " + Math.min(state.limitMake, pool.length) + " of " + pool.length + " recipes. Search to narrow them down.";
+      results.append(section("", pool, "limitMake"));
+      return;
+    }
+    var makes = pool.filter(function (r) { return match(r._make, q); });
+    var isMake = new Set(makes);
+    var uses = pool.filter(function (r) { return !isMake.has(r) && match(r._use, q); });
+
+    if (!makes.length && !uses.length) {
+      statusEl.textContent = "Nothing matches \u201c" + state.q + "\u201d. Try a shorter name, or the item\u2019s vanilla name.";
+      return;
+    }
+    statusEl.textContent = makes.length + " that make it, " + uses.length + " that use it.";
+    if (makes.length) results.append(section("Recipes that make it", makes, "limitMake"));
+    if (uses.length) results.append(section("Recipes that use it", uses, "limitUse"));
+  }
+
+  input.addEventListener("input", function () { setQuery(input.value); });
+
+  var m = DATA.meta || {};
+  document.getElementById("foot").append(
+    "Recipes read from the ",
+    h("a", { href: "https://modrinth.com/datapack/matcha-flavoured" }, "Matcha Flavoured"),
+    " datapack by Klei (CC BY-NC-SA 4.0)" + (m.label ? ", version " + m.label : "") +
+    (m.built ? ", updated " + m.built : "") + ". Unofficial fan page, not affiliated with the pack\u2019s author, Mojang or Microsoft."
+  );
+
+  var start = new URLSearchParams(location.search).get("q");
+  if (start) { state.q = start; input.value = start; }
+  render();
+})();
+</script>
+</body>
+</html>
